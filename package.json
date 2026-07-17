@@ -14,6 +14,7 @@
     "build": "spago bundle"
   },
   "devDependencies": {
+    "esbuild": "^0.28.1",
     "purescript": "^0.15.16",
     "spago": "^1.0.4"
   }
