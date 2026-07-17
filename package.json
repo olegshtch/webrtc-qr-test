@@ -11,7 +11,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "build": "spago bundle"
+    "build": "mkdir -p dist && cp index.html dist/index.html && spago bundle"
   },
   "devDependencies": {
     "esbuild": "^0.28.1",
