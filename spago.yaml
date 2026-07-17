@@ -1,0 +1,15 @@
+package:
+  name: webrtc-qr-test
+  dependencies:
+    - effect
+    - prelude
+  test:
+    main: Test.Main
+    dependencies: []
+  bundle:
+    platform: browser
+    outfile: dist/bundle.js
+workspace:
+  packageSet:
+    registry: 77.13.1
+  extraPackages: {}

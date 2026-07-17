@@ -1,0 +1,20 @@
+{
+  "name": "webrtc-qr-test",
+  "version": "0.0.1",
+  "description": "Test of WebRTC QR exchange",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/olegshtch/webrtc-qr-test.git"
+  },
+  "license": "MIT",
+  "author": "olegshtch <olegshtch@yandex.ru>",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "build": "spago bundle"
+  },
+  "devDependencies": {
+    "purescript": "^0.15.16",
+    "spago": "^1.0.4"
+  }
+}
