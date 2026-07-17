@@ -3,6 +3,8 @@ package:
   dependencies:
     - effect
     - prelude
+    - web-html
+    - web-dom
   test:
     main: Test.Main
     dependencies: []
