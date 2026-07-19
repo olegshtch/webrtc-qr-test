@@ -3,7 +3,7 @@ module Main where
 import Prelude
 import Data.Maybe (Maybe(..))
 import Effect (Effect)
-import Web.DOM.Document (createElement, toNonElementParentNode)
+import Web.DOM.Document (Document, createElement, toNonElementParentNode)
 import Web.DOM.Element (Element, toEventTarget, toNode, setAttribute)
 import Web.DOM.Node (appendChild, setTextContent)
 import Web.DOM.NonElementParentNode (getElementById)
@@ -27,40 +27,51 @@ main = do
   maybeAnswerBtn <- getElementById "answer-btn" nonElementParentDoc
   maybeCanvas <- getElementById "qr-canvas" nonElementParentDoc
   case maybeApp, maybeOfferBtn, maybeAnswerBtn, maybeCanvas of
-    Just appElement, Just offerBtnElement, Just answerBtnElement, Just canvasElement -> do
-      let
-        hideButtons = do
-          setAttribute "style" "display: none;" offerBtnElement
-          setAttribute "style" "display: none;" answerBtnElement
-
-      offerClickListener <- eventListener \_ -> do
-        hideButtons
-        createOfferFFI \offerStr -> do
-          pElement <- createElement "pre" doc
-          let pNode = toNode pElement
-
-          setTextContent offerStr pNode
-
-          let appNode = toNode appElement
-          _ <- appendChild pNode appNode
-          renderQRFFI canvasElement offerStr
-
-      answerClickListener <- eventListener \_ -> do
-        hideButtons
-        pure unit
-
-      addEventListener
-        (EventType "click")
-        offerClickListener
-        false
-        (toEventTarget offerBtnElement)
-
-      addEventListener
-        (EventType "click")
-        answerClickListener
-        false
-        (toEventTarget answerBtnElement)
+    Just app, Just offerBtn, Just answerBtn, Just canvas -> do
+      initApp { doc, app, offerBtn, answerBtn, canvas }
 
     _, _, _, _ ->
       pure unit
 
+type AppEnv =
+  { doc :: Document
+  , app :: Element
+  , offerBtn :: Element
+  , answerBtn :: Element
+  , canvas :: Element
+  }
+
+initApp :: AppEnv -> Effect Unit
+initApp env = do
+  let
+    hideButtons = do
+      setAttribute "style" "display: none;" env.offerBtn
+      setAttribute "style" "display: none;" env.answerBtn
+
+  offerClickListener <- eventListener \_ -> do
+    hideButtons
+    createOfferFFI \offerStr -> do
+      pElement <- createElement "pre" env.doc
+      let pNode = toNode pElement
+
+      setTextContent offerStr pNode
+
+      let appNode = toNode env.app
+      _ <- appendChild pNode appNode
+      renderQRFFI env.canvas offerStr
+
+  answerClickListener <- eventListener \_ -> do
+    hideButtons
+    pure unit
+
+  addEventListener
+    (EventType "click")
+    offerClickListener
+    false
+    (toEventTarget env.offerBtn)
+
+  addEventListener
+    (EventType "click")
+    answerClickListener
+    false
+    (toEventTarget env.answerBtn)
