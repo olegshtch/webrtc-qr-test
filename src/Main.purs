@@ -4,7 +4,7 @@ import Prelude
 import Data.Maybe (Maybe(..))
 import Effect (Effect)
 import Web.DOM.Document (createElement, toNonElementParentNode)
-import Web.DOM.Element (toEventTarget, toNode, setAttribute)
+import Web.DOM.Element (Element, toEventTarget, toNode, setAttribute)
 import Web.DOM.Node (appendChild, setTextContent)
 import Web.DOM.NonElementParentNode (getElementById)
 import Web.Event.EventTarget (addEventListener, eventListener)
@@ -14,6 +14,7 @@ import Web.HTML.Window (document)
 import Web.HTML.HTMLDocument (toDocument)
 
 foreign import createOfferFFI :: (String -> Effect Unit) -> Effect Unit
+foreign import renderQRFFI :: Element -> String -> Effect Unit
 
 main :: Effect Unit
 main = do
@@ -24,8 +25,9 @@ main = do
   maybeApp <- getElementById "app" nonElementParentDoc
   maybeOfferBtn <- getElementById "offer-btn" nonElementParentDoc
   maybeAnswerBtn <- getElementById "answer-btn" nonElementParentDoc
-  case maybeApp, maybeOfferBtn, maybeAnswerBtn of
-    Just appElement, Just offerBtnElement, Just answerBtnElement -> do
+  maybeCanvas <- getElementById "qr-canvas" nonElementParentDoc
+  case maybeApp, maybeOfferBtn, maybeAnswerBtn, maybeCanvas of
+    Just appElement, Just offerBtnElement, Just answerBtnElement, Just canvasElement -> do
       let
         hideButtons = do
           setAttribute "style" "display: none;" offerBtnElement
@@ -41,7 +43,7 @@ main = do
 
           let appNode = toNode appElement
           _ <- appendChild pNode appNode
-          pure unit
+          renderQRFFI canvasElement offerStr
 
       answerClickListener <- eventListener \_ -> do
         hideButtons
@@ -59,6 +61,6 @@ main = do
         false
         (toEventTarget answerBtnElement)
 
-    _, _, _ ->
+    _, _, _, _ ->
       pure unit
 
