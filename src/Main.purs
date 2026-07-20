@@ -15,7 +15,7 @@ import Web.HTML.HTMLDocument (toDocument)
 
 foreign import createOfferFFI :: (String -> Effect Unit) -> Effect Unit
 foreign import renderQRFFI :: Element -> String -> Effect Unit
-foreign import startScanFFI :: Element -> (String -> Effect Unit) -> Effect Unit
+foreign import startScanFFI :: Element -> (String -> Effect Unit) -> (String -> Effect Unit) -> Effect Unit
 
 main :: Effect Unit
 main = do
@@ -63,15 +63,24 @@ initApp env = do
 
   answerClickListener <- eventListener \_ -> do
     hideButtons
-    startScanFFI env.app \scannedSdp -> do
-      preElement <- createElement "pre" env.doc
-      let preNode = toNode preElement
+    ( startScanFFI env.app
+        ( \scannedSdp -> do
+            preElement <- createElement "pre" env.doc
+            let preNode = toNode preElement
 
-      setTextContent scannedSdp preNode
+            setTextContent scannedSdp preNode
 
-      let appNode = toNode env.app
-      _ <- appendChild preNode appNode
-      pure unit
+            let appNode = toNode env.app
+            _ <- appendChild preNode appNode
+            pure unit
+        )
+        ( \errorMsg -> do
+            errorDiv <- createElement "div" env.doc
+            setTextContent ("Something went wrong: " <> errorMsg) (toNode errorDiv)
+            _ <- appendChild (toNode errorDiv) (toNode env.app)
+            pure unit
+        )
+    )
 
   addEventListener
     (EventType "click")
