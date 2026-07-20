@@ -1,5 +1,17 @@
 import QRCode from 'qrcode';
 import { Html5Qrcode } from 'html5-qrcode';
+import { deflate, inflate } from 'pako';
+import base45 from 'base45';
+
+const compressAndEncode = (text) => {
+  const compressed = deflate(text);
+  return base45.encode(compressed);
+};
+
+const decodeAndDecompress = (encodedText) => {
+  const decodedBytes = base45.decode(encodedText);
+  return inflate(decodedBytes, { to: 'string' });
+};
 
 export const createOfferFFI = (onOfferReady) => () => {
   const pc = new RTCPeerConnection({
@@ -11,7 +23,7 @@ export const createOfferFFI = (onOfferReady) => () => {
   pc.onicecandidate = (event) => {
     if (!event.candidate) {
       const rawSdp = pc.localDescription.sdp;
-      onOfferReady(rawSdp)();
+      onOfferReady(compressAndEncode(rawSdp))();
     }
   };
 
@@ -45,7 +57,7 @@ export const startScanFFI = (parentElement) => (onScanSuccess) => () => {
       }
     },
     (decodedText) => {
-      onScanSuccess(decodedText)();
+      onScanSuccess(decodeAndDecompress(decodedText))();
       
       html5QrCode.stop()
         .then(() => readerDiv.remove())
