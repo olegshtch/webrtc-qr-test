@@ -38,7 +38,7 @@ export const renderQRFFI = (canvasElement) => (text) => () => {
   });
 };
 
-export const startScanFFI = (parentElement) => (onScanSuccess) => () => {
+export const startScanFFI = (parentElement) => (onScanSuccess) => (onScanError) => () => {
   const readerDiv = document.createElement('div');
   readerDiv.id = 'webcam-reader';
   readerDiv.style.width = '100%';
@@ -61,11 +61,12 @@ export const startScanFFI = (parentElement) => (onScanSuccess) => () => {
       
       html5QrCode.stop()
         .then(() => readerDiv.remove())
-        .catch(err => console.error("Camera stop error:", err));
+        .catch(err => onScanError("Camera stop error: " + (err.message || err))());
     },
     (errorMessage) => {
+      onScanError("Scan error: " + errorMessage)();
     }
   ).catch(err => {
-    console.error("Camera not started:", err);
+    onScanError("Camera not started: " + (err.message || err))();
   });
 };
