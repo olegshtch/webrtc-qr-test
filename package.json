@@ -20,7 +20,9 @@
     "spago": "^1.0.4"
   },
   "dependencies": {
+    "base45": "^2.0.1",
     "html5-qrcode": "^2.3.8",
+    "pako": "^3.0.1",
     "qrcode": "^1.5.4"
   }
 }
