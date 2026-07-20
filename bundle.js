@@ -34977,7 +34977,7 @@
       if (err2) console.error(err2);
     });
   };
-  var startScanFFI = (parentElement) => (onScanSuccess) => () => {
+  var startScanFFI = (parentElement) => (onScanSuccess) => (onScanError) => () => {
     const readerDiv = document.createElement("div");
     readerDiv.id = "webcam-reader";
     readerDiv.style.width = "100%";
@@ -34995,12 +34995,13 @@
       },
       (decodedText) => {
         onScanSuccess(decodeAndDecompress(decodedText))();
-        html5QrCode.stop().then(() => readerDiv.remove()).catch((err2) => console.error("Camera stop error:", err2));
+        html5QrCode.stop().then(() => readerDiv.remove()).catch((err2) => onScanError("Camera stop error: " + (err2.message || err2))());
       },
       (errorMessage) => {
+        onScanError("Scan error: " + errorMessage)();
       }
     ).catch((err2) => {
-      console.error("Camera not started:", err2);
+      onScanError("Camera not started: " + (err2.message || err2))();
     });
   };
 
@@ -35356,6 +35357,13 @@
               setTextContent(scannedSdp)(preNode)();
               var appNode = toNode(env.app);
               appendChild(preNode)(appNode)();
+              return unit;
+            };
+          })(function(errorMsg) {
+            return function __do4() {
+              var errorDiv = createElement("div")(env.doc)();
+              setTextContent("Something went wrong: " + errorMsg)(toNode(errorDiv))();
+              appendChild(toNode(errorDiv))(toNode(env.app))();
               return unit;
             };
           })();
